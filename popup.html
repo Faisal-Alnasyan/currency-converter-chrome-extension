@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <script src="flowbite.min.js"></script>
+    <script src="./tailwind.js"></script>
+    <link rel="stylesheet" href="output.css">
+    <style>
+        body {
+            width: 400px;
+            height: 600px;
+            margin: 0;
+            position: relative;
+            overflow: hidden;  
+            #converter-section::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            #converter-section::-webkit-scrollbar-track {
+                background: #2A2A2A;
+                border-radius: 10px;
+            }
+
+            #converter-section::-webkit-scrollbar-thumb {
+                background: #4B4B4B;
+                border-radius: 10px;
+            }
+
+            #converter-section::-webkit-scrollbar-thumb:hover {
+                background: #5C5C5C;
+            }
+
+            /* For Firefox */
+            #converter-section {
+                scrollbar-width: thin;
+                scrollbar-color: #4B4B4B #2A2A2A;
+            }    
+        }
+        #currency-from-list::-webkit-scrollbar,
+        #currency-to-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #currency-from-list::-webkit-scrollbar-track,
+        #currency-to-list::-webkit-scrollbar-track {
+            background: #2A2A2A;
+            border-radius: 10px;
+        }
+
+        #currency-from-list::-webkit-scrollbar-thumb,
+        #currency-to-list::-webkit-scrollbar-thumb {
+            background: #4B4B4B;
+            border-radius: 10px;
+        }
+
+        #currency-from-list::-webkit-scrollbar-thumb:hover,
+        #currency-to-list::-webkit-scrollbar-thumb:hover {
+            background: #5C5C5C;
+        }
+        /* Flowbite Dropdown Styling */
+
+        /* Make dropdown narrower and limit width */
+        #currency-from-dropdown,
+        #currency-to-dropdown {
+            max-width: 100% !important;
+            width: 87% !important;
+        }
+
+        /* Increase text size in the list */
+        #currency-from-list li,
+        #currency-to-list li {
+            font-size: 1.05rem !important; /* Larger text */
+        }
+
+        #currency-from-list label,
+        #currency-to-list label {
+            font-size: 1.05rem !important;
+            padding: 8px 0 !important; /* More padding for easier clicking */
+        }
+
+        /* Make search input text larger */
+        #currency-from-search,
+        #currency-to-search {
+            font-size: 1.05rem !important;
+        }
+
+        /* Adjust dropdown item padding */
+        #currency-from-list .flex,
+        #currency-to-list .flex {
+            padding: 10px 12px !important; /* More comfortable spacing */
+        }
+
+        /* Make dropdown less tall if needed */
+        #currency-from-list,
+        #currency-to-list {
+            max-height: 250px !important; /* Adjust height */
+        }
+        /* Hide number input spinners */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+
+        input[type="number"] {
+          -moz-appearance: textfield; /* Firefox */
+          appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-[#313131] p-2 flex flex-col font-sans">
+  <!-- Menu Section -->
+
+   <!-- Menu Overlay (dark background when menu opens) -->
+
+   <div id="menu-overlay" class="absolute top-0 left-0 w-full h-full bg-black bg-opacity-50 opacity-0 invisible transition-all duration-300 z-40"></div>
+  <!-- The Sliding Menu -->
+
+   <div id="menu-sidebar" class="absolute top-0 left-0 w-72 h-full bg-[#2A2A2A] transform -translate-x-full transition-transform duration-300 z-50">
+    <div class="p-4">
+      <!-- Menu Header -->
+
+       <div class="flex items-center justify-between mb-0">
+        <h2 class="text-white text-xl font-semibold">Tools</h2>
+        <button id="close-menu-btn" class="text-white text-2xl hover:bg-[#3A3A3A] rounded px-2 py-1 transition-colors">×</button>
+       </div>
+
+       <!-- Menu Items -->
+       <div class="space-y-3">
+        <button id="calculator-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] rounded-lg transition-colors flex items-center space-x-2">
+          <img src="/icons/calc-icon.png" class="h-8">
+          <span class="text-xl font-medium">Calculator</span>
+        </button>
+
+        <button id="currency-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] rounded-lg transition-colors flex items-center space-x-2">
+          <img src="/icons/currency-icon.png" class="h-8">
+          <span class="text-xl font-medium">Currency Converter</span>
+        </button>
+        
+       <!-- MEASUREMENTS DROPDOWN SECTION -->
+        <div class="measurements-dropdown">
+          <!-- Parent Button (toggles dropdown) -->
+          <button id="measurements-dropdown-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] rounded-lg transition-colors flex items-center justify-between focus:outline-none">
+            <div class="flex items-center space-x-2">
+              <img src="/icons/units-icon.png" class="h-8">
+              <span class="text-xl font-medium">Units Convertor</span>
+            </div>
+            <!-- Arrow indicator (rotates when open) -->
+            <span id="measurements-arrow" class="text-white transition-transform duration-200">▷</span>
+          </button>
+          
+          <!-- Submenu Container (hidden by default) -->
+          <div id="measurements-submenu" class="ml-6 mt-3 space-y-2 hidden">
+            <!-- Individual measurement options -->
+            <button id="length-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] hover:text-white rounded transition-colors flex items-center space-x-2">
+              <img src="/icons/length-icon.png" class="h-6">
+              <span>Length / Distance</span>
+            </button>
+            
+            <button id="mass-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] hover:text-white rounded transition-colors flex items-center space-x-2">
+              <img src="/icons/mass-icon.png" class="h-6">
+              <span>Mass / Weight</span>
+            </button>
+            
+            <button id="temperature-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] hover:text-white rounded transition-colors flex items-center space-x-2">
+              <img src="/icons/temp-icon.png" class="h-6">
+              <span>Temperature</span>
+            </button>
+            
+            <button id="volume-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] hover:text-white rounded transition-colors flex items-center space-x-2">
+              <img src="/icons/volume-icon.png" class="h-6">
+              <span>Volume</span>
+            </button>
+            
+            <button id="area-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] hover:text-white rounded transition-colors flex items-center space-x-2">
+              <img src="/icons/area-icon.png" class="h-6">
+              <span>Area</span>
+            </button>
+            
+            <button id="speed-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] hover:text-white rounded transition-colors flex items-center space-x-2">
+              <img src="/icons/speed-icon.png" class="h-6">
+              <span>Speed</span>
+            </button>
+            
+            <button id="time-menu-btn" class="w-full text-left p-2 text-white hover:bg-[#3A3A3A] hover:text-white rounded transition-colors flex items-center space-x-2">
+              <img src="/icons/time-icon.png" class="h-6">
+              <span>Time</span>
+            </button>
+          </div>
+        </div>
+       </div>
+    </div>
+   </div>
+
+
+  <!-- Calculator Page -->
+   <div id="calculator-page" class="page-content flex flex-col h-full hidden">
+    <!-- Title Section -->
+    <div class="h-12 flex items-center justify-between mb-4 px-2">
+      <button id="menu-btn-calculator" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+      <h1 class="text-white text-xl font-bold">Calculator</h1>
+      <div class="w-10"></div>
+    </div>
+
+    <!-- Display Section -->
+    <div class="h-28 p-4 mb-4 bg-[#2A2A2A] rounded-lg ">
+      <div class="h-1/2 flex items-start justify-end">
+        <span id="equation" class="text-gray-400 text-xl"></span>
+      </div>
+      <div class="h-1/2 flex items-end justify-end">
+        <span id="result" class="text-white text-4xl">0</span>
+      </div>
+    </div>
+
+    <!-- Buttons Section -->
+    <div class="flex-1 grid grid-cols-4 gap-2 px-1">
+      <button id="ac-btn" class="col-span-2 bg-[#FFBF00] text-black rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#FFD633] transition-colors">AC</button>
+      <button id="backspace-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] flex items-center justify-center transition-colors">
+        <img src="/icons/backspace_icon.png" alt="Delete" class="h-7">
+      </button>
+      <button id="divide-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">÷</button>
+      
+      <button id="7-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">7</button>
+      <button id="8-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">8</button>
+      <button id="9-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">9</button>
+      <button id="mult-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">×</button>
+      
+      <button id="4-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">4</button>
+      <button id="5-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">5</button>
+      <button id="6-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">6</button>
+      <button id="plus-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">+</button>
+      
+      <button id="1-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">1</button>
+      <button id="2-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-cursor hover:bg-[#5C5C5C] transition-colors">2</button>
+      <button id="3-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">3</button>
+      <button id="minus-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">-</button>
+      
+      <button id="0-btn" class="col-span-2 bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">0</button>
+      <button id="dot-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">.</button>
+      <button id="equal-btn" class="bg-[#4B4B4B] text-white rounded-xl font-bold text-4xl cursor-pointer hover:bg-[#5C5C5C] transition-colors">=</button>
+    </div>
+  </div>
+
+
+<!-- Currency Converter Page -->
+<div id="currency-page" class="flex flex-col h-full">
+  
+  <!-- Title Section -->
+  <div class="h-12 flex items-center justify-between mb-4 px-2">
+    <button id="menu-btn-currency" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+    <h1 class="text-white text-xl font-bold">Currency</h1>
+    <div class="w-10"></div>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div id="loading-indicator" class="bg-[#2A2A2A] rounded-lg p-4 mb-4">
+    <p class="text-white text-center">Loading rates...</p>
+  </div>
+
+  <!-- Conversion Section -->
+  <div id="converter-section" class="flex-1 flex flex-col space-y-3 hidden overflow-y-auto pr-2">
+    
+  <!-- FROM Section -->
+  <div class="bg-[#2A2A2A] rounded-lg p-4">
+    <label class="text-gray-400 mb-2 block">From:</label>
+    
+    <input 
+      type="number" 
+      id="currency-input" 
+      class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 focus:outline-none" 
+      placeholder="0">
+    
+    <!-- Flowbite Dropdown with Search -->
+    <button 
+      id="currency-from-button" 
+      data-dropdown-toggle="currency-from-dropdown" 
+      data-dropdown-placement="bottom"
+      class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-left flex justify-between items-center"
+      type="button">
+      <span id="currency-from-selected">Select currency</span>
+      <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+      </svg>
+    </button>
+
+    <!-- Dropdown menu -->
+    <div id="currency-from-dropdown" class="z-10 hidden bg-[#3A3A3A] rounded-lg shadow w-full">
+      <div class="p-3">
+        <label for="currency-from-search" class="sr-only">Search</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+            <svg class="w-4 h-4 text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
+            </svg>
+          </div>
+          <input 
+            type="text" 
+            id="currency-from-search" 
+            class="block w-full p-2 ps-10 text-sm text-white border border-gray-600 rounded-lg bg-[#4B4B4B] focus:ring-[#FFBF00] focus:border-[#FFBF00] placeholder-gray-400" 
+            placeholder="Search currency...">
+        </div>
+      </div>
+      <ul id="currency-from-list" class="h-48 px-3 pb-3 overflow-y-auto text-sm text-white" aria-labelledby="currency-from-button">
+        <!-- Options will be populated here -->
+      </ul>
+    </div>
+    
+    <!-- Hidden input to store selected value -->
+    <input type="hidden" id="currency-from-unit">
+  </div>
+
+    <!-- Swap Button -->
+    <div class="flex justify-center mb-10 ">
+      <button 
+        id="currency-swap-btn" 
+        class="bg-[#FFBF00] text-black w-16 h-16 font-bold text-3xl hover:bg-[#FFD633] transition-colors rounded-full mt-0 ">
+        ⇅
+      </button>
+    </div>
+
+  <!-- TO Section -->
+  <div class="bg-[#2A2A2A] rounded-lg p-4">
+    <label class="text-gray-400 mb-2 block">To:</label>
+    
+    <div class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 min-h-[52px] flex items-center">
+      <span id="currency-output" class="text-[#FFBF00]">0.00</span>
+    </div>
+    
+    <!-- Flowbite Dropdown with Search -->
+    <button 
+      id="currency-to-button" 
+      data-dropdown-toggle="currency-to-dropdown" 
+      data-dropdown-placement="bottom"
+      class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-left flex justify-between items-center"
+      type="button">
+      <span id="currency-to-selected">Select currency</span>
+      <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+      </svg>
+    </button>
+
+    <!-- Dropdown menu -->
+    <div id="currency-to-dropdown" class="z-10 hidden bg-[#3A3A3A] rounded-lg shadow w-full">
+      <div class="p-3">
+        <label for="currency-to-search" class="sr-only">Search</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
+            <svg class="w-4 h-4 text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
+            </svg>
+          </div>
+          <input 
+            type="text" 
+            id="currency-to-search" 
+            class="block w-full p-2 ps-10 text-sm text-white border border-gray-600 rounded-lg bg-[#4B4B4B] focus:ring-[#FFBF00] focus:border-[#FFBF00] placeholder-gray-400" 
+            placeholder="Search currency...">
+        </div>
+      </div>
+      <ul id="currency-to-list" class="h-48 px-3 pb-3 overflow-y-auto text-sm text-white" aria-labelledby="currency-to-button">
+        <!-- Options will be populated here -->
+      </ul>
+    </div>
+    
+    <!-- Hidden input to store selected value -->
+    <input type="hidden" id="currency-to-unit">
+  </div>
+
+    <!-- Last Updated Info -->
+    <div class="bg-[#2A2A2A] rounded-lg p-3">
+      <p class="text-gray-400 text-center">
+        Last updated: <span id="last-updated" class="text-white">Loading...</span>
+      </p>
+    </div>
+
+  </div>
+
+</div>
+
+ <!-- MEASUREMENT PAGES (one for each type) -->
+  
+  <!-- Length/Distance Converter Page -->
+  <div id="length-page" class="flex flex-col h-full hidden">
+    
+    <!-- Title Section -->
+    <div class="h-12 flex items-center justify-between mb-4 px-2">
+      <button id="menu-btn-length" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+      <h1 class="text-white text-xl font-bold">Length / Distance</h1>
+      <div class="w-10"></div>
+    </div>
+
+    <!-- Conversion Section -->
+    <div class="flex-1 flex flex-col space-y-8">
+      
+      <!-- FROM Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">From:</label>
+        
+        <!-- Input Field -->
+        <input 
+          type="number" 
+          id="length-input" 
+          class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 focus:outline-none " 
+          placeholder="0"
+          value="1">
+        
+        <!-- Unit Selector -->
+        <select 
+          id="length-from-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="meters">Meters (m)</option>
+          <option value="kilometers">Kilometers (km)</option>
+          <option value="centimeters">Centimeters (cm)</option>
+          <option value="millimeters">Millimeters (mm)</option>
+          <option value="miles">Miles (mi)</option>
+          <option value="yards">Yards (yd)</option>
+          <option value="feet">Feet (ft)</option>
+          <option value="inches">Inches (in)</option>
+        </select>
+      </div>
+
+      <!-- Swap Button -->
+      <div class="flex justify-center">
+        <button 
+          id="length-swap-btn" 
+          class="bg-[#FFBF00] text-black w-20 h-20 rounded-full font-bold text-4xl hover:bg-[#FFD633] transition-colors">
+          ⇅
+        </button>
+      </div>
+
+      <!-- TO Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">To:</label>
+        
+        <!-- Output Display -->
+        <div class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 min-h-[52px] flex items-center">
+          <span id="length-output" class="text-[#FFBF00]">3.28084</span>
+        </div>
+        
+        <!-- Unit Selector -->
+        <select 
+          id="length-to-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="meters">Meters (m)</option>
+          <option value="kilometers">Kilometers (km)</option>
+          <option value="centimeters">Centimeters (cm)</option>
+          <option value="millimeters">Millimeters (mm)</option>
+          <option value="miles">Miles (mi)</option>
+          <option value="yards">Yards (yd)</option>
+          <option value="feet" selected>Feet (ft)</option>
+          <option value="inches">Inches (in)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mass/Weight Converter Page -->
+
+  <!-- Title Section -->
+  <div id="mass-page" class="page-content flex flex-col h-full hidden">
+    <div class="h-12 flex items-center justify-between mb-4 px-2">
+      <button id="menu-btn-mass" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+      <h1 class="text-white text-xl font-bold">Mass / Weight</h1>
+      <div class="w-10"></div>
+    </div>
+    <!-- Conversion Section -->
+    <div class="flex-1 flex flex-col space-y-8">
+      
+      <!-- FROM Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">From:</label>
+        
+        <!-- Input Field -->
+        <input 
+          type="number" 
+          id="mass-input" 
+          class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 focus:outline-none " 
+          placeholder="0"
+          value="1">
+        
+        <!-- Unit Selector -->
+        <select 
+          id="mass-from-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="kilograms">Kilograms (kg)</option>
+          <option value="grams">Grams (g)</option>
+          <option value="milligrams">Milligrams (mg)</option>
+          <option value="pounds">Pounds (lb)</option>
+          <option value="ounces">Ounces (oz)</option>
+          <option value="tons">Metric Tons (t)</option>
+        </select>
+      </div>
+
+      <!-- Swap Button -->
+      <div class="flex justify-center">
+        <button 
+          id="mass-swap-btn" 
+          class="bg-[#FFBF00] text-black w-20 h-20 rounded-full font-bold text-4xl hover:bg-[#FFD633] transition-colors">
+          ⇅
+        </button>
+      </div>
+
+      <!-- TO Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">To:</label>
+        
+        <!-- Output Display -->
+        <div class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 min-h-[52px] flex items-center">
+          <span id="mass-output" class="text-[#FFBF00]">2.20462</span>
+        </div>
+        
+        <!-- Unit Selector -->
+        <select 
+          id="mass-to-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="kilograms">Kilograms (kg)</option>
+          <option value="grams">Grams (g)</option>
+          <option value="milligrams">Milligrams (mg)</option>
+          <option value="pounds" selected>Pounds (lb)</option>
+          <option value="ounces">Ounces (oz)</option>
+          <option value="tons">Metric Tons (t)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+    
+
+ <!-- Temperature Converter Page -->
+  <div id="temperature-page" class="flex flex-col h-full hidden">
+    
+    <!-- Title Section -->
+    <div class="h-12 flex items-center justify-between mb-4 px-2">
+      <button id="menu-btn-temperature" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+      <h1 class="text-white text-xl font-bold">Temperature</h1>
+      <div class="w-10"></div>
+    </div>
+
+    <!-- Conversion Section -->
+    <div class="flex-1 flex flex-col space-y-8">
+      
+      <!-- FROM Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">From:</label>
+        
+        <!-- Input Field -->
+        <input 
+          type="number" 
+          id="temperature-input" 
+          class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 focus:outline-none " 
+          placeholder="0"
+          value="0">
+        
+        <!-- Unit Selector -->
+        <select 
+          id="temperature-from-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="celsius">Celsius (°C)</option>
+          <option value="fahrenheit">Fahrenheit (°F)</option>
+          <option value="kelvin">Kelvin (K)</option>
+        </select>
+      </div>
+
+      <!-- Swap Button -->
+      <div class="flex justify-center">
+        <button 
+          id="temperature-swap-btn" 
+          class="bg-[#FFBF00] text-black w-20 h-20 rounded-full font-bold text-4xl hover:bg-[#FFD633] transition-colors">
+          ⇅
+        </button>
+      </div>
+
+      <!-- TO Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">To:</label>
+        
+        <!-- Output Display -->
+        <div class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 min-h-[52px] flex items-center">
+          <span id="temperature-output" class="text-[#FFBF00]">32.00</span>
+        </div>
+        
+        <!-- Unit Selector -->
+        <select 
+          id="temperature-to-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="celsius">Celsius (°C)</option>
+          <option value="fahrenheit" selected>Fahrenheit (°F)</option>
+          <option value="kelvin">Kelvin (K)</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+    <!-- Volume Converter Page -->
+  <div id="volume-page" class="flex flex-col h-full hidden">
+    
+    <!-- Title Section -->
+    <div class="h-12 flex items-center justify-between mb-4 px-2">
+      <button id="menu-btn-volume" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+      <h1 class="text-white text-xl font-bold">Volume</h1>
+      <div class="w-10"></div>
+    </div>
+
+    <!-- Conversion Section -->
+    <div class="flex-1 flex flex-col space-y-8">
+      
+      <!-- FROM Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">From:</label>
+        
+        <!-- Input Field -->
+        <input 
+          type="number" 
+          id="volume-input" 
+          class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 focus:outline-none " 
+          placeholder="0"
+          value="1">
+        
+        <!-- Unit Selector -->
+        <select 
+          id="volume-from-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="liters">Liters (L)</option>
+          <option value="milliliters">Milliliters (mL)</option>
+          <option value="gallons">Gallons (gal)</option>
+          <option value="quarts">Quarts (qt)</option>
+          <option value="pints">Pints (pt)</option>
+          <option value="cups">Cups</option>
+          <option value="fluidOunces">Fluid Ounces (fl oz)</option>
+          <option value="tablespoons">Tablespoons (tbsp)</option>
+          <option value="teaspoons">Teaspoons (tsp)</option>
+        </select>
+      </div>
+
+      <!-- Swap Button -->
+      <div class="flex justify-center">
+        <button 
+          id="volume-swap-btn" 
+          class="bg-[#FFBF00] text-black w-20 h-20 rounded-full font-bold text-4xl hover:bg-[#FFD633] transition-colors">
+          ⇅
+        </button>
+      </div>
+
+      <!-- TO Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">To:</label>
+        
+        <!-- Output Display -->
+        <div class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 min-h-[52px] flex items-center">
+          <span id="volume-output" class="text-[#FFBF00]">1000.00</span>
+        </div>
+        
+        <!-- Unit Selector -->
+        <select 
+          id="volume-to-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="liters">Liters (L)</option>
+          <option value="milliliters" selected>Milliliters (mL)</option>
+          <option value="gallons">Gallons (gal)</option>
+          <option value="quarts">Quarts (qt)</option>
+          <option value="pints">Pints (pt)</option>
+          <option value="cups">Cups</option>
+          <option value="fluidOunces">Fluid Ounces (fl oz)</option>
+          <option value="tablespoons">Tablespoons (tbsp)</option>
+          <option value="teaspoons">Teaspoons (tsp)</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Area Converter Page -->
+  <div id="area-page" class="flex flex-col h-full hidden">
+    
+    <!-- Title Section -->
+    <div class="h-12 flex items-center justify-between mb-4 px-2">
+      <button id="menu-btn-area" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+      <h1 class="text-white text-xl font-bold">Area</h1>
+      <div class="w-10"></div>
+    </div>
+
+    <!-- Conversion Section -->
+    <div class="flex-1 flex flex-col space-y-8">
+      
+      <!-- FROM Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">From:</label>
+        
+        <!-- Input Field -->
+        <input 
+          type="number" 
+          id="area-input" 
+          class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 focus:outline-none " 
+          placeholder="0"
+          value="1">
+        
+        <!-- Unit Selector -->
+        <select 
+          id="area-from-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="squareMeters">Square Meters (m²)</option>
+          <option value="squareKilometers">Square Kilometers (km²)</option>
+          <option value="squareCentimeters">Square Centimeters (cm²)</option>
+          <option value="squareFeet">Square Feet (ft²)</option>
+          <option value="squareYards">Square Yards (yd²)</option>
+          <option value="squareMiles">Square Miles (mi²)</option>
+          <option value="acres">Acres</option>
+          <option value="hectares">Hectares (ha)</option>
+        </select>
+      </div>
+
+      <!-- Swap Button -->
+      <div class="flex justify-center">
+        <button 
+          id="area-swap-btn" 
+          class="bg-[#FFBF00] text-black w-20 h-20 rounded-full font-bold text-4xl hover:bg-[#FFD633] transition-colors">
+          ⇅
+        </button>
+      </div>
+
+      <!-- TO Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">To:</label>
+        
+        <!-- Output Display -->
+        <div class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 min-h-[52px] flex items-center">
+          <span id="area-output" class="text-[#FFBF00]">10.7639</span>
+        </div>
+        
+        <!-- Unit Selector -->
+        <select 
+          id="area-to-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="squareMeters">Square Meters (m²)</option>
+          <option value="squareKilometers">Square Kilometers (km²)</option>
+          <option value="squareCentimeters">Square Centimeters (cm²)</option>
+          <option value="squareFeet" selected>Square Feet (ft²)</option>
+          <option value="squareYards">Square Yards (yd²)</option>
+          <option value="squareMiles">Square Miles (mi²)</option>
+          <option value="acres">Acres</option>
+          <option value="hectares">Hectares (ha)</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Speed Converter Page -->
+  <div id="speed-page" class="flex flex-col h-full hidden">
+    
+    <!-- Title Section -->
+    <div class="h-12 flex items-center justify-between mb-4 px-2">
+      <button id="menu-btn-speed" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+      <h1 class="text-white text-xl font-bold">Speed</h1>
+      <div class="w-10"></div>
+    </div>
+
+    <!-- Conversion Section -->
+    <div class="flex-1 flex flex-col space-y-8">
+      
+      <!-- FROM Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">From:</label>
+        
+        <!-- Input Field -->
+        <input 
+          type="number" 
+          id="speed-input" 
+          class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 focus:outline-none " 
+          placeholder="0"
+          value="100">
+        
+        <!-- Unit Selector -->
+        <select 
+          id="speed-from-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="metersPerSecond">Meters per Second (m/s)</option>
+          <option value="kilometersPerHour" selected>Kilometers per Hour (km/h)</option>
+          <option value="milesPerHour">Miles per Hour (mph)</option>
+          <option value="feetPerSecond">Feet per Second (ft/s)</option>
+          <option value="knots">Knots (kn)</option>
+          <option value="mach">Mach</option>
+        </select>
+      </div>
+
+      <!-- Swap Button -->
+      <div class="flex justify-center">
+        <button 
+          id="speed-swap-btn" 
+          class="bg-[#FFBF00] text-black w-20 h-20 rounded-full font-bold text-4xl hover:bg-[#FFD633] transition-colors">
+          ⇅
+        </button>
+      </div>
+
+      <!-- TO Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">To:</label>
+        
+        <!-- Output Display -->
+        <div class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 min-h-[52px] flex items-center">
+          <span id="speed-output" class="text-[#FFBF00]">62.14</span>
+        </div>
+        
+        <!-- Unit Selector -->
+        <select 
+          id="speed-to-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="metersPerSecond">Meters per Second (m/s)</option>
+          <option value="kilometersPerHour">Kilometers per Hour (km/h)</option>
+          <option value="milesPerHour" selected>Miles per Hour (mph)</option>
+          <option value="feetPerSecond">Feet per Second (ft/s)</option>
+          <option value="knots">Knots (kn)</option>
+          <option value="mach">Mach</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+   <!-- Time Converter Page -->
+  <div id="time-page" class="flex flex-col h-full hidden">
+    
+    <!-- Title Section -->
+    <div class="h-12 flex items-center justify-between mb-4 px-2">
+      <button id="menu-btn-time" class="text-white text-2xl cursor-pointer hover:bg-[#3A3A3A] rounded transition-colors px-2 py-1">☰</button>
+      <h1 class="text-white text-xl font-bold">Time</h1>
+      <div class="w-10"></div>
+    </div>
+
+    <!-- Conversion Section -->
+    <div class="flex-1 flex flex-col space-y-8">
+      
+      <!-- FROM Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">From:</label>
+        
+        <!-- Input Field -->
+        <input 
+          type="number" 
+          id="time-input" 
+          class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 focus:outline-none " 
+          placeholder="0"
+          value="1">
+        
+        <!-- Unit Selector -->
+        <select 
+          id="time-from-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="seconds">Seconds (s)</option>
+          <option value="minutes">Minutes (min)</option>
+          <option value="hours" selected>Hours (hr)</option>
+          <option value="days">Days</option>
+          <option value="weeks">Weeks</option>
+          <option value="months">Months</option>
+          <option value="years">Years</option>
+          <option value="milliseconds">Milliseconds (ms)</option>
+        </select>
+      </div>
+
+      <!-- Swap Button -->
+      <div class="flex justify-center">
+        <button 
+          id="time-swap-btn" 
+          class="bg-[#FFBF00] text-black w-20 h-20 rounded-full font-bold text-4xl hover:bg-[#FFD633] transition-colors">
+          ⇅
+        </button>
+      </div>
+
+      <!-- TO Section -->
+      <div class="bg-[#2A2A2A] rounded-lg p-4">
+        <label class="text-gray-400 mb-2 block">To:</label>
+        
+        <!-- Output Display -->
+        <div class="w-full bg-[#3A3A3A] text-white text-2xl px-4 py-3 rounded-lg mb-3 min-h-[52px] flex items-center">
+          <span id="time-output" class="text-[#FFBF00]">60.00</span>
+        </div>
+        
+        <!-- Unit Selector -->
+        <select 
+          id="time-to-unit" 
+          class="w-full bg-[#4B4B4B] text-white px-4 py-3 rounded-lg cursor-pointer hover:bg-[#5C5C5C] transition-colors focus:outline-none text-xl">
+          <option value="seconds">Seconds (s)</option>
+          <option value="minutes" selected>Minutes (min)</option>
+          <option value="hours">Hours (hr)</option>
+          <option value="days">Days</option>
+          <option value="weeks">Weeks</option>
+          <option value="months">Months</option>
+          <option value="years">Years</option>
+          <option value="milliseconds">Milliseconds (ms)</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+<script src="calculator.js"></script>
+</body>
+</html>
